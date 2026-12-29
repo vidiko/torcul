@@ -1,19 +1,20 @@
 ---
-description: Vidiko’s video encode service and its track-policy command-line tool.
+description: Choose media tracks, copy them without re-encoding and verify the staged file with the torcul Rust CLI.
 ---
 
 # torcul
 
-torcul is Vidiko’s video encode service. Its planned encode job takes a media
-file and a stream index. It returns a verified video-only file with a record
-of how it was encoded, or a verdict to keep the original.
-[Encode service design](adr/0001-vmafx-integration.md)
+Use torcul to preview which tracks to keep, copy them without re-encoding
+and verify the result. The Rust CLI writes to a staging directory and
+leaves the original file in place.
 
-**Available today.** The Rust CLI plans which tracks to keep, copies them into
-a staging directory and verifies the copy against the source. The library
-file stays in place. Encoding, language checks and applying a verified change
-are planned. [Track-policy CLI](guides/track-policy-cli.md) ·
-[ADR-0002, first slice](adr/0002-pipeline-architecture.md#decision-17-first-slice)
+Start with the [track-policy CLI](guides/track-policy-cli.md) to try a dry
+run with generated media. See the first implementation in
+[ADR-0002](adr/0002-pipeline-architecture.md#decision-17-first-slice)
+for its limits.
+
+Language checks, applying changes to your library and
+[video encoding](adr/0001-vmafx-integration.md) are planned.
 
 ## The name
 
