@@ -63,7 +63,7 @@ jobs:
       # three days, so this step fails when a lock header has no such cutoff.
       - name: Check the release cutoff of the lock files
         # yamllint disable-line rule:line-length
-        uses: plurano/horistes/actions/lock-cutoff@3abb8d5f819850c32cff1da0fc0a03c2c00203d2  # feat/lock-cutoff-preset
+        uses: plurano/horistes/actions/lock-cutoff@b32d8de2a71ed488d9da33795a71d48dfde69747  # v0.2.0
       - name: Install the documentation tools
         run: |
           # Direct input: one exact name==version pin per meaningful line, no
