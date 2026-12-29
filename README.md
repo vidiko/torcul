@@ -8,29 +8,21 @@ SPDX-License-Identifier: EUPL-1.2
 
   <img src="docs/assets/torcul-readme-banner.svg" alt="torcul: video encode service and lossless track-policy CLI" height="120" />
 
-  <!-- 3 security/scorecard -->
-  [![Security policy](https://img.shields.io/badge/Security-Policy-3b82f6?style=for-the-badge&labelColor=111a35)](SECURITY.md)
-  [![CodeRabbit](https://img.shields.io/badge/Reviews-CodeRabbit-8b5cf6?style=for-the-badge&labelColor=111a35&logo=coderabbit&logoColor=white)](https://coderabbit.ai)
-  [![Sourcery](https://img.shields.io/badge/Reviews-Sourcery-8b5cf6?style=for-the-badge&labelColor=111a35)](https://sourcery.ai)
-  <!-- 4 standards -->
-  [![HISS-21](https://img.shields.io/badge/Standards-HISS--21-06b6d4?style=for-the-badge&labelColor=111a35&logo=nasa)](AGENTS.md)
-  [![REUSE](https://img.shields.io/badge/Licensing-REUSE-06b6d4?style=for-the-badge&labelColor=111a35)](REUSE.toml)
-  [![Conventional Commits](https://img.shields.io/badge/Commits-Conventional-8b5cf6?style=for-the-badge&labelColor=111a35&logo=conventionalcommits&logoColor=white)](CONTRIBUTING.md)
-  <!-- 5 licence -->
-  [![License](https://img.shields.io/badge/License-EUPL--1.2-3b82f6?style=for-the-badge&labelColor=111a35)](LICENSE)
-  <!-- 6 support -->
-  [![GitHub Sponsors](https://img.shields.io/badge/Sponsor-GitHub-8b5cf6?style=for-the-badge&labelColor=111a35&logo=githubsponsors&logoColor=white)](https://github.com/sponsors/lusoris)
-  [![Ko-fi](https://img.shields.io/badge/Support-Ko--fi-8b5cf6?style=for-the-badge&labelColor=111a35&logo=kofi&logoColor=white)](https://ko-fi.com/lusoris)
-
-  **Video encoding and lossless track selection for media libraries.**
-
 </div>
 
-torcul is Vidiko’s video encode service. Its planned job takes one source stream and returns a verified encode or a verdict to keep the original. Today the [Rust CLI](crates/torcul-cli/src/args.rs) plans track selection, remuxes into staging and verifies the copy.
+# torcul
+
+torcul selects media tracks according to a fixed policy, copies them without re-encoding and verifies the copy against the original.
+
+[![Security policy](https://img.shields.io/badge/Security-Policy-3b82f6?style=for-the-badge&labelColor=111a35)](SECURITY.md)
+[![REUSE](https://img.shields.io/badge/Licensing-REUSE-06b6d4?style=for-the-badge&labelColor=111a35)](REUSE.toml)
+[![License](https://img.shields.io/badge/License-EUPL--1.2-3b82f6?style=for-the-badge&labelColor=111a35)](LICENSE)
+
+**[Read the docs](https://vidiko.github.io/torcul/)** · [Try the CLI with sample files](docs/guides/track-policy-cli.md) · [Documentation source](docs/)
+
+The [Rust CLI](crates/torcul-cli/src/args.rs) writes to a staging directory and leaves your library untouched. Video encoding is [planned](docs/adr/0001-vmafx-integration.md).
 
 Pronounce *torcul* **TOR-kul** (/ˈtɔr.kʊl/). The name shortens Latin *torcular*, a wine or oil press, from *torquere*, “to twist”. Like the press, the encode service takes an input and aims to produce a smaller version of the same video stream. More in [the name section](docs/index.md#the-name) of the documentation home.
-
-**[📖 Documentation](https://vidiko.github.io/torcul/)** · [Documentation source](docs/)
 
 ---
 
@@ -92,6 +84,9 @@ Run `make verify-all` before submitting a change. The [contributor guide](CONTRI
 
 ## 💖 Support
 
+[![GitHub Sponsors](https://img.shields.io/badge/Sponsor-GitHub-8b5cf6?style=for-the-badge&labelColor=111a35&logo=githubsponsors&logoColor=white)](https://github.com/sponsors/lusoris)
+[![Ko-fi](https://img.shields.io/badge/Support-Ko--fi-8b5cf6?style=for-the-badge&labelColor=111a35&logo=kofi&logoColor=white)](https://ko-fi.com/lusoris)
+
 Support torcul through [GitHub Sponsors](https://github.com/sponsors/lusoris) or [Ko-fi](https://ko-fi.com/lusoris).
 
 ## 📈 Roadmap and releases
@@ -105,6 +100,11 @@ The encode job contract began in ADR-3378 in [VMAFx](https://github.com/VMAFx/vm
 torcul uses the [European Union Public Licence 1.2](LICENSE). Per-file copyright and licence notices follow [REUSE](https://reuse.software). [REUSE configuration](REUSE.toml) · [Licence texts](LICENSES/)
 
 ## Standards and governance
+
+[![CodeRabbit](https://img.shields.io/badge/Reviews-CodeRabbit-8b5cf6?style=for-the-badge&labelColor=111a35&logo=coderabbit&logoColor=white)](https://coderabbit.ai)
+[![Sourcery](https://img.shields.io/badge/Reviews-Sourcery-8b5cf6?style=for-the-badge&labelColor=111a35)](https://sourcery.ai)
+[![HISS-21](https://img.shields.io/badge/Standards-HISS--21-06b6d4?style=for-the-badge&labelColor=111a35&logo=nasa)](AGENTS.md)
+[![Conventional Commits](https://img.shields.io/badge/Commits-Conventional-8b5cf6?style=for-the-badge&labelColor=111a35&logo=conventionalcommits&logoColor=white)](CONTRIBUTING.md)
 
 torcul declares the High-Integrity Systems Standard (HISS-21) in [AGENTS.md](AGENTS.md). The `make verify-all` target in the [Makefile](Makefile) is the repository gate.
 
