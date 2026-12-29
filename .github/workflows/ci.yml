@@ -98,14 +98,17 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y build-essential clang libx264-dev nasm pkg-config python3 xz-utils zlib1g-dev
 
-      - name: Cache pinned FFmpeg 9.0.2 prefix
+      - name: Check FFmpeg installer and cache validation
+        run: python3 -B -m unittest discover -s tools/tests -p test_install_ffmpeg.py
+
+      - name: Cache pinned FFmpeg prefix
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
-          path: ${{ runner.temp }}/ffmpeg-9.0.2
-          key: ffmpeg-9.0.2-${{ runner.os }}-${{ hashFiles('tools/ci/install_ffmpeg.py') }}
+          path: ${{ runner.temp }}/torcul-ffmpeg
+          key: torcul-ffmpeg-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('tools/ci/install_ffmpeg.py') }}
 
-      - name: Install pinned FFmpeg 9.0.2
-        run: python3 -I tools/ci/install_ffmpeg.py "$RUNNER_TEMP/ffmpeg-9.0.2"
+      - name: Install pinned FFmpeg
+        run: python3 -I tools/ci/install_ffmpeg.py "$RUNNER_TEMP/torcul-ffmpeg"
 
       - name: Set up Rust from rust-toolchain.toml
         run: |

@@ -26,7 +26,10 @@ class InstallFfmpegTests(unittest.TestCase):
         workflow = (REPO_ROOT / ".github" / "workflows" / "ci.yml").read_text(
             encoding="utf-8"
         )
-        self.assertIn("tools/ci/install_ffmpeg.py", workflow)
+        self.assertIn('tools/ci/install_ffmpeg.py "$RUNNER_TEMP/torcul-ffmpeg"', workflow)
+        self.assertIn("path: ${{ runner.temp }}/torcul-ffmpeg", workflow)
+        self.assertIn("hashFiles('tools/ci/install_ffmpeg.py')", workflow)
+        self.assertNotRegex(workflow, r"(?i)ffmpeg[- ]+[0-9]+[.][0-9]+")
         self.assertRegex(workflow, r"actions/cache@[0-9a-f]{40}\b")
         self.assertNotIn("libavformat-dev", workflow)
         self.assertNotRegex(workflow, r"apt-get install[^\n]*\bffmpeg\b")
@@ -136,19 +139,20 @@ class InstallFfmpegTests(unittest.TestCase):
     def test_release_url_allowlist_rejects_disallowed_urls_before_urlopen(self):
         """Disallowed schemes, hosts, credentials and ports fail before urlopen."""
         installer = load_tool("ci/install_ffmpeg.py")
+        path = installer.urllib.parse.urlsplit(installer.FFMPEG_URL).path
         rejected = (
-            "http://ffmpeg.org/releases/ffmpeg-9.0.2.tar.xz",
+            f"http://ffmpeg.org{path}",
             "file:///etc/passwd",
-            "ftp://ffmpeg.org/releases/ffmpeg-9.0.2.tar.xz",
-            "https://ffmpeg.org.evil.example/releases/ffmpeg-9.0.2.tar.xz",
-            "https://sub.ffmpeg.org/releases/ffmpeg-9.0.2.tar.xz",
-            "https://user@ffmpeg.org/releases/ffmpeg-9.0.2.tar.xz",
-            "https://:secret@ffmpeg.org/releases/ffmpeg-9.0.2.tar.xz",
-            "https://@ffmpeg.org/releases/ffmpeg-9.0.2.tar.xz",
-            "https://ffmpeg.org:8443/releases/ffmpeg-9.0.2.tar.xz",
-            "https://ffmpeg.org:443/releases/ffmpeg-9.0.2.tar.xz",
-            "https://ffmpeg.org:/releases/ffmpeg-9.0.2.tar.xz",
-            "https:///releases/ffmpeg-9.0.2.tar.xz",
+            f"ftp://ffmpeg.org{path}",
+            f"https://ffmpeg.org.evil.example{path}",
+            f"https://sub.ffmpeg.org{path}",
+            f"https://user@ffmpeg.org{path}",
+            f"https://:secret@ffmpeg.org{path}",
+            f"https://@ffmpeg.org{path}",
+            f"https://ffmpeg.org:8443{path}",
+            f"https://ffmpeg.org:443{path}",
+            f"https://ffmpeg.org:{path}",
+            f"https://{path}",
             "",
         )
         with tempfile.TemporaryDirectory() as directory:
@@ -192,7 +196,7 @@ class InstallFfmpegTests(unittest.TestCase):
                 handler.redirect_request(req, None, 302, "Found", {}, bad_url)
             self.assertIn(bad_url, str(raised.exception))
 
-        allowed = "https://ffmpeg.org/releases/ffmpeg-9.0.2.tar.xz"
+        allowed = installer.FFMPEG_URL
         redirected = handler.redirect_request(req, None, 302, "Found", {}, allowed)
         self.assertIsInstance(redirected, installer.urllib.request.Request)
         self.assertEqual(redirected.full_url, allowed)
@@ -205,7 +209,7 @@ class InstallFfmpegTests(unittest.TestCase):
             io.BytesIO(),
             302,
             "Found",
-            {"location": "/releases/ffmpeg-9.0.2.tar.xz"},
+            {"location": installer.urllib.parse.urlsplit(allowed).path},
         )
         self.assertEqual(parent.open.call_args.args[0].full_url, allowed)
         parent.reset_mock()
@@ -272,19 +276,47 @@ class InstallFfmpegRoundOneTests(unittest.TestCase):
                     installer.verify_installed(prefix, installer.FFMPEG_SHA256)
                 )
             good = types.SimpleNamespace(
-                stdout=f"ffmpeg version {installer.FFMPEG_TAG} Copyright\n".encode()
+                stdout=f"ffmpeg version {installer.FFMPEG_VERSION} Copyright\n".encode()
             )
             with mock.patch.object(installer, "run_checked", return_value=good):
                 self.assertTrue(
                     installer.verify_installed(prefix, installer.FFMPEG_SHA256)
                 )
 
+    def test_source_version_must_match_release_before_configure(self):
+        installer = load_tool("ci/install_ffmpeg.py")
+        with tempfile.TemporaryDirectory() as directory:
+            src = Path(directory)
+            (src / "RELEASE").write_text(installer.FFMPEG_VERSION, encoding="utf-8")
+            (src / "FF_VERSION").write_text("different", encoding="utf-8")
+            with mock.patch.object(installer, "run_checked") as run:
+                with self.assertRaisesRegex(ValueError, "FF_VERSION"):
+                    installer.build_from_source(src, src / "prefix")
+                run.assert_not_called()
+
+    def test_cached_version_requires_exact_release_token(self):
+        """A longer version or a tag in the build metadata cannot identify the release."""
+        installer = load_tool("ci/install_ffmpeg.py")
+        with tempfile.TemporaryDirectory() as directory:
+            prefix = Path(directory) / "prefix"
+            populate_prefix(installer, prefix)
+            tag = installer.FFMPEG_VERSION
+            for value in (f"{tag}0", f"{tag}.1", f"{tag}-dev", f"other built for {tag}"):
+                probe = mock.Mock(stdout=f"ffmpeg version {value} Copyright".encode())
+                with (
+                    self.subTest(value=value),
+                    mock.patch.object(installer, "run_checked", return_value=probe),
+                ):
+                    self.assertFalse(
+                        installer.verify_installed(prefix, installer.FFMPEG_SHA256)
+                    )
+
     def test_install_fresh_and_valid_cached_prefix(self):
         """Fresh install writes stamp; valid cached prefix skips download and build."""
         installer = load_tool("ci/install_ffmpeg.py")
         sha = installer.FFMPEG_SHA256
         good = types.SimpleNamespace(
-            stdout=f"ffmpeg version {installer.FFMPEG_TAG}\n".encode()
+            stdout=f"ffmpeg version {installer.FFMPEG_VERSION}\n".encode()
         )
         with tempfile.TemporaryDirectory() as directory:
             prefix = Path(directory) / "prefix"
@@ -324,7 +356,7 @@ class InstallFfmpegRoundOneTests(unittest.TestCase):
         installer = load_tool("ci/install_ffmpeg.py")
         sha = installer.FFMPEG_SHA256
         good = types.SimpleNamespace(
-            stdout=f"ffmpeg version {installer.FFMPEG_TAG}\n".encode()
+            stdout=f"ffmpeg version {installer.FFMPEG_VERSION}\n".encode()
         )
         probe_err = installer.subprocess.CalledProcessError(1, ["ffmpeg", "-version"])
         with tempfile.TemporaryDirectory() as directory:
