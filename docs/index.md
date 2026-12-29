@@ -1,12 +1,12 @@
 ---
-description: Choose media tracks, copy them without re-encoding and verify the staged file with the torcul Rust CLI.
+description: Preview the media tracks torcul selects by policy, copy them without re-encoding and verify the staged file.
 ---
 
 # torcul
 
-Use torcul to preview which tracks to keep, copy them without re-encoding
-and verify the result. The Rust CLI writes to a staging directory and
-leaves the original file in place.
+Use torcul to preview which tracks its fixed policy selects. The Rust CLI
+copies those tracks to a staging directory without re-encoding and verifies
+the copy against the original. Your source file stays in place.
 
 Start with the [track-policy CLI](guides/track-policy-cli.md) to try a dry
 run with generated media. See the first implementation in

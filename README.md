@@ -12,7 +12,7 @@ SPDX-License-Identifier: EUPL-1.2
 
 # torcul
 
-torcul lets you choose which media tracks to keep, copy them without re-encoding and verify the copy against the original.
+torcul selects media tracks according to a fixed policy, copies them without re-encoding and verifies the copy against the original.
 
 [![Security policy](https://img.shields.io/badge/Security-Policy-3b82f6?style=for-the-badge&labelColor=111a35)](SECURITY.md)
 [![REUSE](https://img.shields.io/badge/Licensing-REUSE-06b6d4?style=for-the-badge&labelColor=111a35)](REUSE.toml)
