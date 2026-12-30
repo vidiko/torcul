@@ -1,6 +1,6 @@
 # SPDX-FileCopyrightText: 2026 Lusoris <lusoris@pm.me>
 # SPDX-License-Identifier: EUPL-1.2
-"""Build and install pinned FFmpeg 9.0.2 from source for CI and local verification."""
+"""Build and install pinned FFmpeg from source for CI and local verification."""
 
 import hashlib
 import os
@@ -16,10 +16,9 @@ import urllib.error
 import urllib.parse
 import urllib.request
 
-FFMPEG_VERSION = "9.0.2"
-FFMPEG_TAG = "n9.0.2"
+FFMPEG_VERSION = "9.1"
 FFMPEG_URL = f"https://ffmpeg.org/releases/ffmpeg-{FFMPEG_VERSION}.tar.xz"
-FFMPEG_SHA256 = "8c3850283eb25fa026482078a04051e0be17347b09ef81a0849bec15a96e002e"
+FFMPEG_SHA256 = "1a4d394ae63d190a526cd052eb4415c156b5c5e2df37efab41a7de0b8fde2433"
 STAMP_NAME = ".torcul-ffmpeg-sha256"
 
 NETWORK_TIMEOUT_S = 60
@@ -141,7 +140,7 @@ def verify_installed(prefix, expected_sha256):
     lines = (result.stdout or b"").decode("utf-8", errors="replace").splitlines()
     if not lines:
         return False
-    return FFMPEG_TAG in lines[0]
+    return lines[0].split()[:3] == ["ffmpeg", "version", FFMPEG_VERSION]
 
 
 def require_release_url(url: str) -> None:
@@ -223,11 +222,14 @@ def safe_extract(archive_path, dest_dir):
 
 
 def build_from_source(src_dir, prefix):
-    """Configure, compile and install FFmpeg 9.0.2 with bounded parallelism."""
+    """Configure, compile and install FFmpeg with bounded parallelism."""
     release = (src_dir / "RELEASE").read_text(encoding="utf-8").strip()
     if release != FFMPEG_VERSION:
         raise ValueError(f"unexpected FFmpeg RELEASE {release!r}")
-    (src_dir / "VERSION").write_text(f"{FFMPEG_TAG}\n", encoding="utf-8")
+    # Release tarballs use FF_VERSION, not the Git tag or the old VERSION file.
+    version = (src_dir / "FF_VERSION").read_text(encoding="utf-8").strip()
+    if version != release:
+        raise ValueError(f"unexpected FFmpeg FF_VERSION {version!r}")
     configure = str(src_dir / "configure")
     rpath_flag = f"--extra-ldflags=-Wl,-rpath,{prefix / 'lib'}"
     run_checked(
