@@ -28,6 +28,8 @@ class InstallFfmpegTests(unittest.TestCase):
         )
         self.assertIn('tools/ci/install_ffmpeg.py "$RUNNER_TEMP/torcul-ffmpeg"', workflow)
         self.assertIn("path: ${{ runner.temp }}/torcul-ffmpeg", workflow)
+        self.assertIn("steps.ffmpeg-check.outputs.image", workflow)
+        self.assertIn("sha256sum /etc/os-release", workflow)
         self.assertIn("hashFiles('tools/ci/install_ffmpeg.py')", workflow)
         self.assertNotRegex(workflow, r"(?i)ffmpeg[- ]+[0-9]+[.][0-9]+")
         self.assertRegex(workflow, r"actions/cache@[0-9a-f]{40}\b")
@@ -251,6 +253,13 @@ def make_small_archive(archive_path, installer):
 class InstallFfmpegRoundOneTests(unittest.TestCase):
     """Cover C7 probe failures, install lifecycle, symlink args, extract deadline and OS check."""
 
+    def setUp(self):
+        """Keep temporary install prefixes out of the runner's later steps."""
+        environment = mock.patch.dict(os.environ)
+        environment.start()
+        self.addCleanup(environment.stop)
+        os.environ.pop("GITHUB_ENV", None)
+
     def test_verify_installed_handles_probe_errors_empty_and_valid_stdout(self):
         """Probe failures or empty stdout return False; matching version tag returns True."""
         installer = load_tool("ci/install_ffmpeg.py")
@@ -301,7 +310,14 @@ class InstallFfmpegRoundOneTests(unittest.TestCase):
             prefix = Path(directory) / "prefix"
             populate_prefix(installer, prefix)
             tag = installer.FFMPEG_VERSION
-            for value in (f"{tag}0", f"{tag}.1", f"{tag}-dev", f"other built for {tag}"):
+            for value in (
+                f"{tag}0",
+                f"{tag}.1",
+                f"{tag}-dev",
+                f"other built for {tag}",
+                f"n{tag}0",
+                f"other built for n{tag}",
+            ):
                 probe = mock.Mock(stdout=f"ffmpeg version {value} Copyright".encode())
                 with (
                     self.subTest(value=value),
