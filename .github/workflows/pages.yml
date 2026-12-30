@@ -58,9 +58,10 @@ jobs:
           # commit, and a shallow clone would date every page at the tip.
           fetch-depth: 0
           persist-credentials: false
-      # The shared preset lets a lock refresh skip the release age wait. That
-      # holds only while every lock command leaves out releases younger than
-      # three days, so this step fails when a lock header has no such cutoff.
+      # The shared preset lets a pip-compile lock refresh skip the release age
+      # wait. That is safe only while each of those locks leaves out releases
+      # younger than three days. This step reads the locks that the pip-compile
+      # patterns in renovate.json name, and fails when one has no such cutoff.
       - name: Check the release cutoff of the lock files
         # yamllint disable-line rule:line-length
         uses: plurano/horistes/actions/lock-cutoff@b32d8de2a71ed488d9da33795a71d48dfde69747  # v0.2.0
