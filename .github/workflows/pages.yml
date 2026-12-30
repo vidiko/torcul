@@ -58,6 +58,13 @@ jobs:
           # commit, and a shallow clone would date every page at the tip.
           fetch-depth: 0
           persist-credentials: false
+      # The shared preset lets a pip-compile lock refresh skip the release age
+      # wait. That is safe only while each of those locks leaves out releases
+      # younger than three days. This step reads the locks that the pip-compile
+      # patterns in renovate.json name, and fails when one has no such cutoff.
+      - name: Check the release cutoff of the lock files
+        # yamllint disable-line rule:line-length
+        uses: plurano/horistes/actions/lock-cutoff@b32d8de2a71ed488d9da33795a71d48dfde69747  # v0.2.0
       - name: Install the documentation tools
         run: |
           # Direct input: one exact name==version pin per meaningful line, no
@@ -81,7 +88,7 @@ jobs:
           (
             cd "$scratch"
             PATH="$RUNNER_TEMP/uv/bin:$PATH"
-            uv pip compile --universal --generate-hashes --python-version=3.11 requirements.in --output-file=requirements.txt
+            uv pip compile --universal --generate-hashes --python-version=3.11 --exclude-newer=P3D requirements.in --output-file=requirements.txt
           )
           diff -u docs/requirements.txt "$scratch/requirements.txt"
           # Install only from the verified lock. --ignore-installed stops
