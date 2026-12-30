@@ -98,14 +98,28 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y build-essential clang libx264-dev nasm pkg-config python3 xz-utils zlib1g-dev
 
-      - name: Cache pinned FFmpeg 9.0.2 prefix
+      - name: Check FFmpeg installer and cache validation
+        id: ffmpeg-check
+        run: |
+          set -euo pipefail
+          probe=$(mktemp)
+          trap 'rm -f "$probe"' EXIT
+          GITHUB_ENV="$probe" python3 -B -m unittest discover -s tools/tests -p test_install_ffmpeg.py
+          if test -s "$probe"; then
+            echo "Installer tests wrote to GITHUB_ENV" >&2
+            exit 1
+          fi
+          image=$(sha256sum /etc/os-release | cut -d ' ' -f1)
+          echo "image=$image" >> "$GITHUB_OUTPUT"
+
+      - name: Cache pinned FFmpeg prefix
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
-          path: ${{ runner.temp }}/ffmpeg-9.0.2
-          key: ffmpeg-9.0.2-${{ runner.os }}-${{ hashFiles('tools/ci/install_ffmpeg.py') }}
+          path: ${{ runner.temp }}/torcul-ffmpeg
+          key: torcul-ffmpeg-${{ runner.os }}-${{ runner.arch }}-${{ steps.ffmpeg-check.outputs.image }}-${{ hashFiles('tools/ci/install_ffmpeg.py') }}
 
-      - name: Install pinned FFmpeg 9.0.2
-        run: python3 -I tools/ci/install_ffmpeg.py "$RUNNER_TEMP/ffmpeg-9.0.2"
+      - name: Install pinned FFmpeg
+        run: python3 -I tools/ci/install_ffmpeg.py "$RUNNER_TEMP/torcul-ffmpeg"
 
       - name: Set up Rust from rust-toolchain.toml
         run: |
@@ -139,9 +153,11 @@ jobs:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
         run: |
+          set -euo pipefail
           missing=0
-          for sha in $(git rev-list --no-merges "$BASE_SHA..$HEAD_SHA"); do
-            if ! git log -1 --format=%B "$sha" | grep -q '^Signed-off-by: '; then
+          commits=$(git rev-list --no-merges "$BASE_SHA..$HEAD_SHA")
+          for sha in $commits; do
+            if ! git log -1 --format=%B "$sha" | grep '^Signed-off-by: ' >/dev/null; then
               echo "::error::commit $sha lacks a Signed-off-by trailer"
               missing=1
             fi
