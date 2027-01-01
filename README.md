@@ -8,7 +8,7 @@ SPDX-License-Identifier: EUPL-1.2
 
 <picture>
   <source media="(max-width: 600px)" srcset="docs/assets/readme-phone.png">
-  <img src="docs/assets/readme.png" width="100%" alt="torcul — smaller video, checked. A screw press compresses a film strip beside a balance.">
+  <img src="docs/assets/readme.png" alt="torcul — smaller video, checked. A screw press compresses a film strip beside a balance.">
 </picture>
 
 </div>
