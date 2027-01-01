@@ -2,11 +2,11 @@
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
   "description": [
     "The fleet preset github>plurano/horistes supplies the recommended base, sign-off on the bot's commits, no merge by the bot, and go mod tidy after a Go module update. It requires three days of waiting after a release, with no wait for a fix of a known vulnerability. Releases from the family's own organisations and container image digest updates also skip the wait, with forks of outside projects keeping the three days in both cases. Add only this repository's own rules here.",
-    "The second preset, lock-cutoff, lifts that wait for pip-compile lock refreshes, because the lock command itself leaves out releases younger than three days."
+    "The lock-cutoff preset lifts that wait for pip-compile lock refreshes, because the lock command itself leaves out releases younger than three days."
   ],
   "extends": [
-    "github>plurano/horistes",
-    "github>plurano/horistes:lock-cutoff"
+    "github>plurano/horistes:lock-cutoff",
+    "github>plurano/horistes"
   ],
   "packageRules": [
     {
@@ -20,10 +20,17 @@
       "matchFileNames": [
         ".devcontainer/devcontainer.json",
         ".devcontainer/Dockerfile.praetor",
-        ".github/workflows/reuse.yml",
-        ".config/reuse/requirements.txt"
+        ".github/workflows/reuse.yml"
       ],
       "enabled": false
+    },
+    {
+      "description": "Keep transitive packages in the generated docs lock current through lockfile updates, without turning them into direct pins.",
+      "matchManagers": ["pip-compile"],
+      "matchFileNames": ["docs/requirements.in"],
+      "matchDepTypes": ["indirect"],
+      "enabled": true,
+      "rangeStrategy": "update-lockfile"
     },
     {
       "description": "praetor-managed engine: updates arrive in one coordinated adoption pull request",
@@ -37,14 +44,6 @@
         "tekmora/praetor/**"
       ],
       "enabled": false
-    },
-    {
-      "description": "Keep transitive packages in the generated docs lock current through lockfile updates, without turning them into direct pins.",
-      "matchManagers": ["pip-compile"],
-      "matchFileNames": ["docs/requirements.in"],
-      "matchDepTypes": ["indirect"],
-      "enabled": true,
-      "rangeStrategy": "update-lockfile"
     }
   ],
   "pip-compile": {
