@@ -6,7 +6,10 @@ SPDX-License-Identifier: EUPL-1.2
 
 <div align="center">
 
-  <img src="docs/assets/torcul-readme-banner.svg" alt="torcul: video encode service and lossless track-policy CLI" height="120" />
+<picture>
+  <source media="(max-width: 600px)" srcset="docs/assets/readme-phone.png">
+  <img src="docs/assets/readme.png" alt="torcul — smaller video, checked. A screw press compresses a film strip beside a balance.">
+</picture>
 
 </div>
 
@@ -95,7 +98,7 @@ torcul has no release yet. Follow [open issues](https://github.com/vidiko/torcul
 
 ## Upstream and licence
 
-The encode job contract began in ADR-3378 in [VMAFx](https://github.com/VMAFx/vmafx). torcul owns the service. Its planned integration calls the `libvmafx` C interface in process from Rust to score each candidate against the source, choose settings for a target score with `vmaf-tune auto`, and compare codecs and encoders. [ADR-0001](docs/adr/0001-vmafx-integration.md)
+The encode job contract began in ADR-3378 in [VMAFx](https://github.com/vidiko/vmafx). torcul owns the service. Its planned integration calls the `libvmafx` C interface in process from Rust to score each candidate against the source, choose settings for a target score with `vmaf-tune auto`, and compare codecs and encoders. [ADR-0001](docs/adr/0001-vmafx-integration.md)
 
 torcul uses the [European Union Public Licence 1.2](LICENSE). Per-file copyright and licence notices follow [REUSE](https://reuse.software). [REUSE configuration](REUSE.toml) · [Licence texts](LICENSES/)
 
