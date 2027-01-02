@@ -29,7 +29,7 @@ env:
   # name is the one the engine's hook launcher reads
   # (.config/lefthook/engine.sh), so the local hooks and `make verify-all`
   # run this same commit and not whatever praetorctl is on PATH.
-  PRAETOR_REF: "b64df0a516871adbfe1da26a4ba63fd2f1208461"
+  PRAETOR_REF: "cd10d73e1658343a094918fd8c220348f391c502"
 
 jobs:
   verify:
